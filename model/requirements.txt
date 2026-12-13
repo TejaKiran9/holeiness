@@ -1,0 +1,6 @@
+# Training and evaluation
+ultralytics==8.4.236
+torch==2.14.1          # CPU wheel works; install the CUDA wheel on a GPU machine
+# TFLite (LiteRT) export
+litert-torch==0.11.1
+ai-edge-quantizer==0.10.1
