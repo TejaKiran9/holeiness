@@ -15,7 +15,11 @@ python evaluate.py models/pothole_n320_int8.tflite
 
 ## Dataset
 
-"Pothole_Segmentation_YOLOv8" by Farzad Nekouei on Roboflow Universe (CC BY 4.0), 720 train / 60 valid images, polygons converted to boxes at train time. It is small and mostly not dashcam footage, so expect to add Indian road/dashcam images (e.g. RDD2022 India split, or our own captured frames) for v2.
+"Pothole_Segmentation_YOLOv8" by Farzad Nekouei on Roboflow Universe (CC BY 4.0), 720 train / 60 valid images, polygons converted to boxes at train time. It is small and mostly not dashcam footage, so expect to add Indian road/dashcam images for v2.
+
+### v2 (larger, Indian dashcam)
+
+See [DATASETS.md](DATASETS.md) for the recommended public datasets (BharatPotHole, RDD2022 India, and others), licences and download steps. After downloading into `data/raw/`, run `python build_dataset_v2.py` to merge them into `data/pothole_v2.yaml`.
 
 ## Output
 
