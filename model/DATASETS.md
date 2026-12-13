@@ -10,6 +10,8 @@ cracks, patches, puddles) so the model stops firing on look-alikes. Checked Dece
 |---|---|---|---|---|---|
 | **BharatPotHole** (iWatchRoad paper, Kaggle) | ~7,100 frames, 845 MB | India, forward dashcam, rural/urban/highway, May-Jul weather | YOLO boxes, 640x640, train/val/test split, includes negatives (shadows, cracks, manhole covers) | CC BY-SA 4.0 (Kaggle page) | Main source. Take up to 4,000 (frames from video are near-duplicates, the script strides) |
 | **RDD2022 India** (CRDDC 2022) | 7,706 labelled, 3,187 pothole (D40) boxes | India, smartphone on windshield, 720x720 | Pascal VOC, crack classes (D00, D10, D20) plus D40 pothole and a few others | CC BY 4.0 (figshare) / CC BY-SA 4.0 (GitHub README) | Second main source. D40 = pothole; crack-only images become hard negatives |
+| RDD2022 India Pothole D40 (Kaggle, Vidish Bijalwan) | 1,530 | Same as above, pre-filtered to images with potholes | Pascal VOC, D40 only | CC BY-SA 4.0 | Easiest way to get RDD2022 India (the official zip link is down). Use this OR the full India set; duplicates are removed if you add both |
+| QR4Change Urban Civic Issues, pothole/no folder (Mendeley) | 1,962 plain-road images | Pune, India, phone photos | None (classification folders) | CC BY 4.0 | Negatives only: clean Indian roads. Its 1,004 pothole photos have no boxes, so they are not used |
 | indian-potholes (Roboflow, project-iqlva) | 174 | India, mixed | YOLO | CC BY 4.0 | Small extra Indian set |
 | Pothole_Segmentation_YOLOv8 (Farzad) | 780 | Mixed/global, mostly close-up | YOLO polygons | CC BY 4.0 | Keep the v1 data |
 | Water-Filled and Dry Potholes (Univ. of Kent, Mendeley) | see page | Dashcam front/rear, UK | YOLO + VOC | CC BY 4.0 | Water-filled potholes vs puddles |
@@ -28,6 +30,8 @@ or train on a free Colab/Kaggle GPU.
   cover, marked MIT): the page lists IDD among its sources, so the MIT label can't be relied on.
   Only use for non-commercial experiments.
 - **Speed_breakers&Pothole** (Roboflow, 6,045 images): no licence shown. Skip unless the author confirms one.
+- **Pothole Image Data-Set** (Kaggle, sachinpatel21, 618 images): no boxes, and the images were
+  scraped from Google search, so the CC0 tag can't really cover them. Skip.
 - Many other small Roboflow "pothole" sets are re-uploads of the same Kaggle images; the script's
   duplicate check removes repeats if you add them anyway.
 
@@ -40,33 +44,32 @@ or train on a free Colab/Kaggle GPU.
 
 ## Download steps
 
-All go into `model/data/raw/<name>/` (ignored by git). Roboflow and Kaggle need a free account.
+All go into `model/data/raw/<name>/` (ignored by git). Kaggle, Roboflow and Mendeley need a free account.
+Only the first two are needed to start; any missing folder is skipped.
 
 ```bash
 cd model
 mkdir -p data/raw
+pip install kaggle   # API token: kaggle.com > Settings > API > Create New Token, save as ~/.kaggle/kaggle.json
 
-# 1. BharatPotHole (Kaggle, 845 MB). API token: kaggle.com > Settings > API > Create New Token
-pip install kaggle
+# 1. BharatPotHole (845 MB)
 kaggle datasets download -d surbhisaswatimohanty/bharatpothole -p data/raw/bharatpothole --unzip
 
-# 2. RDD2022 India (502 MB). Try the per-country zip first:
-curl -L -o /tmp/RDD2022_India.zip \
-  https://bigdatacup.s3.ap-northeast-1.amazonaws.com/2022/CRDDC2022/RDD2022/Country_Specific_Data_CRDDC2022/RDD2022_India.zip
-unzip -q /tmp/RDD2022_India.zip -d data/raw/rdd2022_india
-#    If that link is dead (it returned 403 when checked), download RDD2022.zip from
-#    https://doi.org/10.6084/m9.figshare.21431547 (12.4 GB) and unzip only the India folder into
-#    data/raw/rdd2022_india/
+# 2. RDD2022 India potholes (Kaggle D40 subset)
+kaggle datasets download -d vidishbijalwan/rdd2022-india-pothole-d40 -p data/raw/rdd2022_india --unzip
+#    Optional: the full India set (adds crack-only images as negatives) is inside RDD2022.zip at
+#    https://doi.org/10.6084/m9.figshare.21431547 (12.4 GB); unzip its India folder into data/raw/rdd2022_india/
 
-# 3. v1 data (already public on GitHub)
+# 3. v1 data
 git clone --depth 1 https://github.com/08freyza/Pothole_Segmentation_YOLOv8_Dataset data/raw/farzad_seg
 
-# 4. Roboflow sets: open each page > Dataset > Download Dataset > format "YOLOv8" > "download zip",
-#    then unzip into the folder named here:
+# 4. Roboflow sets: page > Dataset > Download Dataset > format "YOLOv8" > download zip, unzip into:
 #    https://universe.roboflow.com/project-iqlva/indian-potholes   -> data/raw/indian_potholes
 #    https://universe.roboflow.com/road-hump/indian-road-humps     -> data/raw/indian_road_humps
 
-# 5. Mendeley sets: "Download All" on each page, unzip into:
+# 5. Mendeley sets: download and unzip into:
+#    https://data.mendeley.com/datasets/zndzygc3p3/2   -> data/raw/qr4change_no_pothole
+#        (only the pothole/no folder is used; skip the garbage folder to save space)
 #    https://data.mendeley.com/datasets/tp95cdvgm8/1   -> data/raw/kent_water_dry
 #    https://data.mendeley.com/datasets/ktnx66vtmc/1   -> data/raw/bangladesh_rdd   (optional)
 

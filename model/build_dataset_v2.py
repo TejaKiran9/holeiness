@@ -40,7 +40,8 @@ SOURCES = [
     dict(name="bharatpothole", kind="yolo", pothole={"pothole", "potholes", "0"}, max=4000,
          title="BharatPotHole (Mohanty et al., iWatchRoad)", license="CC BY-SA 4.0",
          url="https://www.kaggle.com/datasets/surbhisaswatimohanty/bharatpothole"),
-    dict(name="rdd2022_india", kind="voc", pothole={"d40"}, max=None,
+    # Either the full India zip/figshare folder, or the Kaggle D40-only subset (1,530 images).
+    dict(name="rdd2022_india", kind="voc", pothole={"d40", "pothole"}, max=None,
          title="RDD2022 India (Arya et al., CRDDC 2022)", license="CC BY 4.0 (figshare) / CC BY-SA 4.0 (GitHub)",
          url="https://doi.org/10.6084/m9.figshare.21431547"),
     dict(name="indian_potholes", kind="yolo", pothole={"pothole", "potholes", "0"}, max=None,
@@ -56,6 +57,9 @@ SOURCES = [
     dict(name="bangladesh_rdd", kind="yolo", pothole={"pothole", "potholes", "0"}, max=None,
          title="Bangladesh Road Damage Detection Dataset (Mendeley Data)", license="CC BY 4.0",
          url="https://data.mendeley.com/datasets/ktnx66vtmc/1"),
+    dict(name="qr4change_no_pothole", kind="plain", subdir="pothole/no", pothole=set(), negatives_only=True,
+         max=None, title="Urban Civic Issues: Potholes and Garbage, QR4Change (Mendeley Data), plain-road images",
+         license="CC BY 4.0", url="https://data.mendeley.com/datasets/zndzygc3p3/2"),
     dict(name="indian_road_humps", kind="yolo", pothole=set(), negatives_only=True, max=None,
          title="Indian Road Humps (Roboflow Universe)", license="CC BY 4.0",
          url="https://universe.roboflow.com/road-hump/indian-road-humps"),
@@ -144,6 +148,14 @@ def voc_items(src, root):
         yield img, boxes, None, other
 
 
+def plain_items(src, root):
+    """Unlabelled images (e.g. a classification set's "no pothole" folder), used as negatives."""
+    sub = src.get("subdir", "").lower()
+    for img in sorted(root.rglob("*")):
+        if img.suffix.lower() in IMG_EXT and sub in img.relative_to(root).as_posix().lower():
+            yield img, [], None, Counter()
+
+
 def ahash(path):
     im = Image.open(path).convert("L").resize((8, 8), Image.BILINEAR)
     px = list(im.tobytes())
@@ -176,7 +188,8 @@ def main():
         if not root.exists():
             print(f"skip {src['name']}: {root} not found")
             continue
-        items = list((voc_items if src["kind"] == "voc" else yolo_items)(src, root))
+        reader = {"voc": voc_items, "yolo": yolo_items, "plain": plain_items}[src["kind"]]
+        items = list(reader(src, root))
         dropped = Counter()
         for *_, other in items:
             dropped.update(other)
